@@ -1,0 +1,14 @@
+appsettings.json
+appsettings.*.json
+!appsettings.Development.json
+**/bin/
+**/obj/
+*.user
+*.userosscache
+.vs/
+.vscode/
+*.swp
+*.swo
+*.log
+logs/
+*.runtimeconfig.json
