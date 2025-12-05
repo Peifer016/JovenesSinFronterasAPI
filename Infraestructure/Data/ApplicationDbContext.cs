@@ -10,16 +10,18 @@ namespace Infraestructure.Data
         {
         }
 
-         public DbSet<Persona> Personas { get; set; }
-         public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<Persona> Personas { get; set; }
+        public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<UsuarioTokens> UsuarioTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            
+
             // Aplicar configuraciones
             modelBuilder.ApplyConfiguration(new PersonaConfiguration());
             modelBuilder.ApplyConfiguration(new UsuarioConfiguration());
+            modelBuilder.ApplyConfiguration(new UsuarioTokenConfiguration());
         }
     }
 }

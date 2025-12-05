@@ -6,5 +6,6 @@ namespace Core.Entities
         public string Contrasena { get; set; } = string.Empty;
         public int IdPersona  { get; set; }
         public virtual Persona? Persona { get; set; }
+        public virtual ICollection<UsuarioTokens> UsuarioTokens { get; set; } = new List<UsuarioTokens>();
     }
 }

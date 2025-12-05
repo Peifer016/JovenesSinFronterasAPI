@@ -21,14 +21,17 @@ namespace Application.Common.Services
         private readonly IConfiguration _configuration;
         private readonly ILogger<PersonaService> _logger;
         private readonly IPasswordHasher _passwordHasher; // 🔐 Nuevo
+        private readonly TokenService _tokenService; // 🔐 Nuevo
 
-        public AuthServices(IUsuarioRepository usuarioRepository, IPersonaRepository personaRepository, IConfiguration configuration, ILogger<PersonaService> logger, IPasswordHasher passwordHasher)
+        public AuthServices(IUsuarioRepository usuarioRepository, IPersonaRepository personaRepository, 
+        IConfiguration configuration, ILogger<PersonaService> logger, IPasswordHasher passwordHasher, TokenService tokenService)
         {
             _usuarioRepository = usuarioRepository;
             _personaRepository = personaRepository;
             _configuration = configuration;
             _logger = logger;
             _passwordHasher = passwordHasher; // 🔐 Asignar
+            _tokenService = tokenService;
         }
 
         public async Task<BaseResponse<LoginResponse>> LoginAsync(LoginRequest request)
@@ -37,7 +40,7 @@ namespace Application.Common.Services
             try
             {
                 var usuario = await _usuarioRepository.GetByNombreUsuarioAsync(request.NombreUsuario);
-                
+
                 if (usuario == null)
                 {
                     response.ErrorMessage = "Usuario o contraseña incorrectos";
@@ -51,13 +54,23 @@ namespace Application.Common.Services
                     return response;
                 }
 
+                // 🔐 Generar nuevo token JWT
+                var nuevoToken = GenerateJwtToken(usuario);
+
+                // 💾 Guardar el token en la base de datos (esto ya desactiva tokens anteriores automáticamente)
+                await _tokenService.GuardarTokenAsync(usuario.Id, nuevoToken);
+
+
                 var durationMinutes = _configuration.GetValue<int>("Jwt:DurationInMinutes", 120);
-                var expira = DateTime.UtcNow.AddMinutes(durationMinutes);
+                var expira = durationMinutes;
+
+                var persona = await _personaRepository.GetAsync(usuario.IdPersona);
 
                 response.Data = new LoginResponse
                 {
-                    Token = GenerateJwtToken(usuario),
+                    Token = nuevoToken,
                     UsuarioId = usuario.Id,
+                    NombrePersona = persona?.Nombre,
                     Expira = expira
                 };
                 response.Success = true;
@@ -71,18 +84,12 @@ namespace Application.Common.Services
             return response;
         }
 
+
         public async Task<BaseResponse<LoginResponse>> RegisterAsync(RegisterRequest request)
         {
             var response = new BaseResponse<LoginResponse>();
             try
             {
-                // Verificar si el usuario ya existe
-                var usuarioExistente = await _usuarioRepository.GetByNombreUsuarioAsync(request.NombreUsuario);
-                if (usuarioExistente != null)
-                {
-                    response.ErrorMessage = "El nombre de usuario ya existe";
-                    return response;
-                }
 
                 // Verificar si el email ya existe
                 var personaExistente = await _personaRepository.GetByEmailAsync(request.Email);
@@ -111,7 +118,7 @@ namespace Application.Common.Services
                 // Crear usuario
                 var usuario = new Usuario
                 {
-                    NombreUsuario = request.NombreUsuario.Trim(),
+                    NombreUsuario = request.Email.Trim(),
                     Contrasena = contrasenaHasheada, // Recuerda hashear después
                     IdPersona = personaId,
                     FechaCreacion = DateTime.UtcNow,
@@ -121,12 +128,13 @@ namespace Application.Common.Services
                 var usuarioId = await _usuarioRepository.AddAsync(usuario);
 
                 var durationMinutes = _configuration.GetValue<int>("Jwt:DurationInMinutes", 120);
-                var expira = DateTime.UtcNow.AddMinutes(durationMinutes);
+                var expira = durationMinutes;
 
                 response.Data = new LoginResponse
                 {
                     Token = GenerateJwtToken(usuario),
                     UsuarioId = usuarioId,
+                    NombrePersona = persona.Nombre,
                     Expira = expira
                 };
                 response.Success = true;
@@ -140,19 +148,18 @@ namespace Application.Common.Services
             return response;
         }
 
-
-       public string GenerateJwtToken(Usuario usuario)
+        public string GenerateJwtToken(Usuario usuario)
         {
             // Obtener valores desde la configuración (que ahora viene del .env)
-            var jwtKey = _configuration["Jwt:Key"] 
+            var jwtKey = _configuration["Jwt:Key"]
                         ?? throw new InvalidOperationException("JWT Key no configurada");
-            
-            var jwtIssuer = _configuration["Jwt:Issuer"] 
+
+            var jwtIssuer = _configuration["Jwt:Issuer"]
                         ?? "MyProjectAPI";
-            
-            var jwtAudience = _configuration["Jwt:Audience"] 
+
+            var jwtAudience = _configuration["Jwt:Audience"]
                             ?? "MyProjectClient";
-            
+
             var durationMinutes = _configuration.GetValue<int>("Jwt:DurationInMinutes", 120);
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
@@ -161,7 +168,7 @@ namespace Application.Common.Services
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-                new Claim(ClaimTypes.Name, usuario.NombreUsuario),
+                new Claim(ClaimTypes.Name, usuario.Persona?.Nombre ?? string.Empty),
                 new Claim(ClaimTypes.Email, usuario.Persona?.Email ?? string.Empty),
                 new Claim("IdPersona", usuario.IdPersona.ToString())
             };

@@ -1,20 +1,23 @@
+using System.Security.Claims;
 using Application.Common.Interfaces;
+using Application.Common.Services;
 using Application.Features.DTOs.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController: ControllerBase
+    public class AuthController : ControllerBase
     {
         private readonly IAuthServices _authServices;
-        private readonly ILogger<AuthController> _logger;
+        private readonly TokenService _tokenService;
 
-        public AuthController(IAuthServices authServices, ILogger<AuthController> logger)
+        public AuthController(IAuthServices authServices, TokenService tokenService)
         {
             _authServices = authServices;
-            _logger = logger;
+            _tokenService = tokenService;
         }
 
         [HttpPost("login")]
@@ -30,6 +33,17 @@ namespace WebApi.Controllers
             var response = await _authServices.RegisterAsync(request);
             return response.Success ? Ok(response) : BadRequest(response);
         }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            var usuarioId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty);
+            await _tokenService.DesactivarTokensAnterioresAsync("", usuarioId);
+
+            return Ok(new { success = true, message = "Sesión cerrada" });
+        }
+
 
     }
 }

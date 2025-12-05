@@ -7,7 +7,6 @@ namespace Application.Features.DTOs.Auth
         public string Email { get; set; } = string.Empty;
         public string Telefono { get; set; } = string.Empty;
         public string Direccion { get; set; } = string.Empty;
-        public string NombreUsuario { get; set; } = string.Empty;
         public string Contrasena { get; set; } = string.Empty;
     }
 }

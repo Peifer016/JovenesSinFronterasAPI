@@ -2,10 +2,8 @@ D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Infraestructure.de
 D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Infraestructure.runtimeconfig.json
 D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Infraestructure.dll
 D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Infraestructure.pdb
-D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Application.dll
 D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Core.dll
 D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Core.pdb
-D:\Nueva carpeta\MyProject\Infraestructure\bin\Release\net9.0\Application.pdb
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.csproj.AssemblyReference.cache
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.GeneratedMSBuildEditorConfig.editorconfig
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.AssemblyInfoInputs.cache
@@ -17,3 +15,4 @@ D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\refint\Infraestruc
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.pdb
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.genruntimeconfig.cache
 D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\ref\Infraestructure.dll
+D:\Nueva carpeta\MyProject\Infraestructure\obj\Release\net9.0\Infraestructure.sourcelink.json

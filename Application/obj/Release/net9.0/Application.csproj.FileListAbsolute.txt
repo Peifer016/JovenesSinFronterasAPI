@@ -13,3 +13,6 @@ D:\Nueva carpeta\MyProject\Application\obj\Release\net9.0\Application.dll
 D:\Nueva carpeta\MyProject\Application\obj\Release\net9.0\refint\Application.dll
 D:\Nueva carpeta\MyProject\Application\obj\Release\net9.0\Application.pdb
 D:\Nueva carpeta\MyProject\Application\obj\Release\net9.0\ref\Application.dll
+D:\Nueva carpeta\MyProject\Application\obj\Release\net9.0\Application.sourcelink.json
+D:\Nueva carpeta\MyProject\Application\bin\Release\net9.0\Infraestructure.dll
+D:\Nueva carpeta\MyProject\Application\bin\Release\net9.0\Infraestructure.pdb
